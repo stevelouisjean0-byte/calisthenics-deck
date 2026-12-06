@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Calisthenics Deck has moved</title>
+<link rel="icon" href="icons/favicon-32.png">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:#0f1115;color:#f3f4f6;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+main{width:100%;max-width:460px;background:#171a21;border:1px solid #2a2f3a;border-radius:18px;padding:28px 22px}
+h1{font-size:26px;line-height:1.2;margin:0 0 10px}
+p{margin:0 0 14px;color:#c9ced8}
+.btn{display:block;width:100%;text-align:center;padding:14px 16px;border-radius:12px;font-weight:600;font-size:16px;text-decoration:none;border:1px solid #3a404d;background:#222733;color:#f3f4f6;cursor:pointer;margin-top:10px}
+.red{background:#e5383b;border-color:#e5383b;color:#fff}
+.box{background:#11141a;border:1px solid #2a2f3a;border-radius:12px;padding:14px;margin:16px 0}
+small{color:#8b93a3}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>Calisthenics Deck has moved</h1>
+  <p>The app now lives at app.calisthenicsdeck.com and is invite-only. If you were invited, sign in there with the email address you were invited with and the code it sends you.</p>
+  <div class="box" id="has" hidden>
+    <p id="count" style="margin-bottom:8px"></p>
+    <p style="margin-bottom:0"><small>Save a backup first, then open the new app, go to the Log tab and tap Restore.</small></p>
+    <button class="btn" id="save" type="button">Save my backup</button>
+  </div>
+  <a class="btn red" href="https://app.calisthenicsdeck.com/">Open the new app</a>
+  <p style="margin:16px 0 0"><small>Questions? Email support@calisthenicsdeck.com.</small></p>
+</main>
+<script>
+(function(){
+  var KEY='push-pull-deck-v1', raw=null, S=null;
+  try{raw=localStorage.getItem(KEY); S=raw?JSON.parse(raw):null}catch(e){}
+  if(S&&typeof S==='object'){
+    var n=Array.isArray(S.history)?S.history.length:0;
+    document.getElementById('count').textContent='This device has your Calisthenics Deck log: '+n+(n===1?' entry.':' entries.');
+    document.getElementById('has').hidden=false;
+  }
+  function day(){var d=new Date(),p=function(x){return String(x).padStart(2,'0')};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
+  document.getElementById('save').onclick=async function(){
+    var name='calisthenics-deck-backup-'+day()+'.json', text=JSON.stringify(S);
+    try{
+      var f=new File([text],name,{type:'application/json'});
+      if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Calisthenics Deck backup'});return}
+    }catch(e){if(e&&e.name==='AbortError')return}
+    var a=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type:'application/json'}));
+    a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},2000);
+  };
+  // Remove the old offline copy of the app from this device. Saved data stays.
+  if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})}).catch(function(){})}
+  if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})}).catch(function(){})}
+})();
+</script>
+</body>
+</html>
