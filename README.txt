@@ -1,5 +1,6 @@
-Push-Pull Deck
-A push-up and pull-up workout dealt like a deck of cards. No account needed.
+Suit & Set: Push-Pull Training
+Daily push-up and pull-up goals, dealt as a shuffled deck of real playing cards.
+Red suits are push-ups, black suits are pull-ups. No account needed.
 Each person's goals and log are saved on their own phone.
 
 PUT IT ONLINE (pick one)

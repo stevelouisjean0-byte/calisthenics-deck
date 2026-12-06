@@ -7,14 +7,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Push-Pull">
+<meta name="apple-mobile-web-app-title" content="Suit &amp; Set">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="manifest" href="manifest.webmanifest">
 
 
-<meta name="description" content="Offline push-up and pull-up card workouts, accurate progress, edit manual entries, and local backup/restore.">
-<title>Push-Pull Deck</title>
+<meta name="description" content="Suit &amp; Set: daily push-up and pull-up training dealt from a real deck of cards. Works offline, tracks every day, with backup and restore.">
+<title>Suit &amp; Set</title>
 <style>
 /* VOICE everyday training tool for the gym floor: quick, physical, a little playful
    IDEA a deck of playing cards dealt on a dark card table; each card is one set
@@ -72,7 +72,7 @@ body[data-v=play] .foot,body[data-v=setup] .foot{display:none}
 </style>
 <div class="app">
 <header class="bar">
-  <div class="brand"><svg viewBox="0 0 100 100" class="r"><use href="#s-h"/></svg><svg viewBox="0 0 100 100" class="k"><use href="#s-s"/></svg>&nbsp;Push-Pull Deck</div>
+  <div class="brand"><svg viewBox="0 0 100 100" class="r"><use href="#s-h"/></svg><svg viewBox="0 0 100 100" class="k"><use href="#s-s"/></svg>&nbsp;Suit &amp; Set</div>
   <nav class="tabs" aria-label="Sections"><button data-v="deck">Deck</button><button data-v="log">Log</button></nav>
 </header>
 
@@ -1035,7 +1035,7 @@ $('#days').addEventListener('click',e=>{
 });
 const csv=()=>{const m=days();return 'date,push_ups,pull_ups,push_goal,pull_goal,goal_met,decks,minutes\n'+Object.keys(m).filter(k=>m[k].p||m[k].q).sort().map(k=>{const d=m[k],[a,b]=goalOf(d,k);return [k,d.p,d.q,a,b,metDay(d,k)?'yes':'no',d.decks,Math.round(d.dur/6e4)].join(',')}).join('\n')};
 $('#csvB').onclick=async()=>{const t=csv();try{await navigator.clipboard.writeText(t);toast('CSV copied. Paste it into a spreadsheet.')}catch(e){ask('Copy this text and paste it into a spreadsheet.','Done',t)}};
-if(!window.claude){$('#dlB').hidden=false;$('#dlB').onclick=()=>{try{const a=document.createElement('a');const url=URL.createObjectURL(new Blob([csv()],{type:'text/csv'}));a.href=url;a.download='push-pull log '+dkey(Date.now())+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}catch(e){toast('Download blocked. Use Copy CSV instead.')}}}
+if(!window.claude){$('#dlB').hidden=false;$('#dlB').onclick=()=>{try{const a=document.createElement('a');const url=URL.createObjectURL(new Blob([csv()],{type:'text/csv'}));a.href=url;a.download='suit-and-set log '+dkey(Date.now())+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}catch(e){toast('Download blocked. Use Copy CSV instead.')}}}
 $('#wipeB').onclick=async()=>{if(!(await ask('Erase the whole log, any deck in progress and your settings? This cannot be undone.','Erase all')))return;S=norm(null);finRes=null;finishEditing();save();refreshPreview();view();toast('Everything erased.')};
 
 
@@ -1050,10 +1050,10 @@ $('#wipeB').onclick=async()=>{if(!(await ask('Erase the whole log, any deck in p
   // Offline support and Home Screen updates (sw.js sits next to this page on the hosted site).
   if(!window.claude&&'serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
   $('#bakB').onclick=async()=>{
-    const name='push-pull-backup-'+dkey(Date.now())+'.json', text=JSON.stringify(S);
+    const name='suit-and-set-backup-'+dkey(Date.now())+'.json', text=JSON.stringify(S);
     try{
       const f=new File([text],name,{type:'application/json'});
-      if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Push-Pull Deck backup'});return}
+      if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Suit & Set backup'});return}
     }catch(e){if(e&&e.name==='AbortError')return}
     try{const a=document.createElement('a');const url=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);toast('Backup saved.')}
     catch(e){ask('Copy this text and save it somewhere safe.','Done',text)}
