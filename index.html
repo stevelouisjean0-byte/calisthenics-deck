@@ -129,6 +129,9 @@ body[data-v=play] .foot,body[data-v=setup] .foot{display:none}
 .cchip span{color:var(--mute);font-size:14px}
 .form{background:var(--panel);border-radius:16px;padding:16px;display:grid;gap:14px}
 .form h3{font-size:24px;font-weight:700}
+.reset{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.reset p{margin:0;display:grid;gap:2px}.reset small{color:var(--mute);font-size:13px;line-height:1.35}
+.reset .btn{color:#ff9a9e;border-color:#6b3a3e;flex:none}
 .presets{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
 .presets span{font-size:13px;color:var(--mute);margin-right:4px}
 .preset{border:1px solid var(--line);background:var(--panel2);color:var(--ink);min-height:38px;padding:0 12px;border-radius:999px;font-size:14px;cursor:pointer}
@@ -201,6 +204,7 @@ label.btn{cursor:pointer}
         <label class="tog" for="hapIn"><span>Haptics<small>Taps on phones that allow it</small></span><input id="hapIn" type="checkbox"></label>
         <p class="note" style="margin:8px 0 2px">Check with a doctor before starting a new exercise program. <a href="privacy.html" target="_blank" rel="noopener" style="color:#9db6ff">Privacy policy</a></p>
       </details>
+      <div class="reset"><p><strong>Start over</strong><small>Erase your log and history, any deck in progress, and your goals and settings on this device.</small></p><button class="btn" id="resetB" type="button">Reset app</button></div>
     </div>
     <div class="deal"><button class="btn" id="reshuf">Reshuffle</button><button class="btn pri" id="dealB">Deal the deck</button></div>
   </div>
@@ -393,7 +397,7 @@ label.btn{cursor:pointer}
     </form>
   </div>
   <div>
-    <div class="rowb" style="justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="font-size:26px">By day</h3><span class="rowb"><button class="btn" id="csvB">Copy CSV</button><button class="btn" id="dlB" hidden>Download CSV</button><button class="btn" id="bakB">Back up</button><label class="btn" for="resIn">Restore</label><input id="resIn" type="file" accept="application/json,.json" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none"><button class="btn" id="wipeB">Erase all</button></span></div>
+    <div class="rowb" style="justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="font-size:26px">By day</h3><span class="rowb"><button class="btn" id="csvB">Copy CSV</button><button class="btn" id="dlB" hidden>Download CSV</button><button class="btn" id="bakB">Back up</button><label class="btn" for="resIn">Restore</label><input id="resIn" type="file" accept="application/json,.json" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none"><button class="btn" id="wipeB">Reset app</button></span></div>
     <p class="note" id="bakNote" style="margin:-2px 0 12px">Your log lives on this phone. Tap Back up now and then and keep the file in Files or iCloud Drive so you can restore it on a new phone.</p>
     <div class="hd"><span>Day</span><span>Push</span><span>Pull</span><span></span></div>
     <div class="days" id="days"></div>
@@ -1038,7 +1042,16 @@ $('#days').addEventListener('click',e=>{
 const csv=()=>{const m=days();return 'date,push_ups,pull_ups,push_goal,pull_goal,goal_met,decks,minutes\n'+Object.keys(m).filter(k=>m[k].p||m[k].q).sort().map(k=>{const d=m[k],[a,b]=goalOf(d,k);return [k,d.p,d.q,a,b,metDay(d,k)?'yes':'no',d.decks,Math.round(d.dur/6e4)].join(',')}).join('\n')};
 $('#csvB').onclick=async()=>{const t=csv();try{await navigator.clipboard.writeText(t);toast('CSV copied. Paste it into a spreadsheet.')}catch(e){ask('Copy this text and paste it into a spreadsheet.','Done',t)}};
 if(!window.claude){$('#dlB').hidden=false;$('#dlB').onclick=()=>{try{const a=document.createElement('a');const url=URL.createObjectURL(new Blob([csv()],{type:'text/csv'}));a.href=url;a.download='calisthenics-deck log '+dkey(Date.now())+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}catch(e){toast('Download blocked. Use Copy CSV instead.')}}}
-$('#wipeB').onclick=async()=>{if(!(await ask('Erase the whole log, any deck in progress and your settings? This cannot be undone.','Erase all')))return;S=norm(null);finRes=null;finishEditing();save();refreshPreview();view();toast('Everything erased.')};
+async function resetAll(){
+  if(!(await ask('Start over from scratch? This erases your whole workout log and history, any deck in progress, and your daily goals and settings on this device. It can’t be undone, so tap Back up in the Log tab first if you might want them.','Erase and start over')))return;
+  S=norm(null);finRes=null;finishEditing();save();
+  try{localStorage.removeItem(LS+'-inst')}catch(e){}
+  refreshPreview();
+  if(location.hash&&location.hash!=='#deck')location.hash='#deck';else view();
+  toast('Reset done. You’re starting fresh.');
+}
+$('#wipeB').onclick=resetAll;
+$('#resetB').onclick=resetAll;
 
 
 /* standalone extras: install hint, backup and restore, offline support */
