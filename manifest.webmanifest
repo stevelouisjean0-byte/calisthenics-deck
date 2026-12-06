@@ -1,7 +1,7 @@
 {
-  "name": "Suit & Set: Push-Pull Training",
-  "short_name": "Suit & Set",
-  "description": "Daily push-up and pull-up goals, dealt as a shuffled deck of cards.",
+  "name": "CaliDeck: Calisthenics Cards",
+  "short_name": "CaliDeck",
+  "description": "Calisthenics card training: daily push-up and pull-up goals, dealt as a shuffled deck of real playing cards.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
