@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Account | Calisthenics Deck</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="stylesheet" href="/gate/gate.css">
+</head>
+<body>
+<main>
+  <div class="brand">Calisthenics Deck</div>
+  <h1>Account</h1>
+  <p id="who">Loading…</p>
+  <a class="btn" href="/">Back to the app</a>
+  <button class="btn" id="out" type="button">Sign out</button>
+  <h2 style="font-size:20px;margin:28px 0 8px">Delete account</h2>
+  <p>This permanently deletes your Calisthenics Deck account and its membership record. A membership bought through the App Store or Google Play keeps billing until you cancel it in your Apple or Google subscription settings. Workouts saved on your devices stay there until you erase them in the app’s Log tab.</p>
+  <button class="btn" id="del" type="button">Delete my account</button>
+  <p class="msg" id="msg" role="status" aria-live="polite"></p>
+  <div class="links">
+    <a href="https://calisthenicsdeck.com/delete-data">Delete your data</a>
+    <a href="https://calisthenicsdeck.com/privacy">Privacy policy</a>
+    <a href="https://calisthenicsdeck.com/support">Support</a>
+  </div>
+</main>
+<script type="module">
+import { api, firebase, signOut, say } from '/gate/auth-client.js';
+document.getElementById('out').onclick = () => signOut();
+const me = await api('/api/me', null, 'GET');
+if (!me.data.signedIn) location.replace('/signin?next=/account');
+document.getElementById('who').textContent = me.data.email ? `Signed in as ${me.data.email}.` : 'Signed in.';
+document.getElementById('del').onclick = async () => {
+  if (!confirm('Delete your Calisthenics Deck account? This can’t be undone.')) return;
+  say('Deleting…');
+  try {
+    const { auth } = await firebase();
+    await auth.authStateReady();
+    if (!auth.currentUser) { say('Please sign in again, then delete your account.', true); location.href = '/signin?next=/account'; return; }
+    const r = await api('/api/delete-account', { idToken: await auth.currentUser.getIdToken(true) });
+    if (r.data.error === 'reauthenticate') { say('For your security, sign in again, then delete your account.', true); return; }
+    if (!r.ok) throw new Error();
+    say('Your account was deleted.');
+    location.replace('/signin');
+  } catch { say('We couldn’t delete your account. Try again or email support@calisthenicsdeck.com.', true); }
+};
+</script>
+</body>
+</html>

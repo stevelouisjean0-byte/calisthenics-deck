@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Sign in | Calisthenics Deck</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="stylesheet" href="/gate/gate.css">
+</head>
+<body>
+<main>
+  <div class="brand">Calisthenics Deck</div>
+  <h1>Sign in</h1>
+  <p>A Calisthenics Deck membership is required to use the app.</p>
+  <button class="btn apple" id="apple" type="button">Sign in with Apple</button>
+  <button class="btn" id="google" type="button">Sign in with Google</button>
+  <div class="or">or</div>
+  <form id="emailForm">
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="email" required>
+    <p style="margin-top:8px">We’ll email you a one-time sign-in link.</p>
+    <button class="btn pri" type="submit">Email me a link</button>
+  </form>
+  <p class="msg" id="msg" role="status" aria-live="polite"></p>
+  <div class="links">
+    <a href="https://calisthenicsdeck.com/">Home</a>
+    <a href="https://calisthenicsdeck.com/privacy">Privacy policy</a>
+    <a href="https://calisthenicsdeck.com/terms">Terms of use</a>
+    <a href="https://calisthenicsdeck.com/support">Support</a>
+  </div>
+</main>
+<script type="module">
+import { resume, signInWith, sendEmailLink, say } from '/gate/auth-client.js';
+const busy = on => document.querySelectorAll('button').forEach(b => b.disabled = on);
+async function run(fn) {
+  busy(true); say('');
+  try { await fn(); } catch (e) { say(e.message || 'Something went wrong. Try again.', true); }
+  busy(false);
+}
+document.getElementById('apple').onclick = () => run(() => signInWith('apple.com'));
+document.getElementById('google').onclick = () => run(() => signInWith('google.com'));
+document.getElementById('emailForm').onsubmit = e => {
+  e.preventDefault();
+  run(async () => { await sendEmailLink(document.getElementById('email').value.trim()); say('Check your email for the sign-in link.'); });
+};
+run(async () => { await resume(); });
+</script>
+</body>
+</html>

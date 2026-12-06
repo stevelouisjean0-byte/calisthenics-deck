@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Membership required | Calisthenics Deck</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="stylesheet" href="/gate/gate.css">
+</head>
+<body>
+<main>
+  <div class="brand">Calisthenics Deck</div>
+  <h1>Membership required</h1>
+  <p id="who">You’re signed in, but this account doesn’t have an active membership yet.</p>
+  <a class="btn pri" id="buy" hidden>Start membership</a>
+  <p id="soon">Memberships open soon. You’ll be able to join here, in the App Store or on Google Play, and one membership works everywhere you sign in.</p>
+  <a class="btn" id="check" href="/">I’ve joined, check again</a>
+  <button class="btn" id="out" type="button">Sign out</button>
+  <p class="msg" id="msg" role="status" aria-live="polite"></p>
+  <div class="links">
+    <a href="/account">Account and data</a>
+    <a href="https://calisthenicsdeck.com/terms">Terms of use</a>
+    <a href="https://calisthenicsdeck.com/privacy">Privacy policy</a>
+    <a href="https://calisthenicsdeck.com/support">Support</a>
+  </div>
+</main>
+<script type="module">
+import { api, signOut } from '/gate/auth-client.js';
+document.getElementById('out').onclick = () => signOut();
+const r = await api('/api/me', null, 'GET');
+if (!r.data.signedIn) location.replace('/signin');
+else if (r.data.entitled) location.replace('/');
+else {
+  if (r.data.email) document.getElementById('who').textContent =
+    `You’re signed in as ${r.data.email}, but this account doesn’t have an active membership yet.`;
+  if (r.data.checkoutUrl) {
+    const b = document.getElementById('buy'); b.href = r.data.checkoutUrl; b.hidden = false;
+    document.getElementById('soon').textContent = 'One membership works on the web, iPhone and Android wherever you sign in.';
+  }
+}
+</script>
+</body>
+</html>

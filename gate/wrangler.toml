@@ -1,0 +1,5 @@
+# Cloudflare Pages project for the signed-in, paid version of the app.
+# Secrets are set in the Cloudflare dashboard (Settings > Variables and Secrets), never here.
+name = "calisthenicsdeck-app"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-11-01"
