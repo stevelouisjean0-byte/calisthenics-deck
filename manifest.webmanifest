@@ -1,13 +1,21 @@
 {
-  "name": "CaliDeck: Calisthenics Cards",
-  "short_name": "CaliDeck",
-  "description": "Calisthenics card training: daily push-up and pull-up goals, dealt as a shuffled deck of real playing cards.",
+  "id": "./",
+  "name": "Calisthenics Deck",
+  "short_name": "Calisthenics",
+  "description": "Daily push-up and pull-up goals, dealt as a shuffled deck of real playing cards.",
+  "lang": "en",
+  "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#14161b",
   "theme_color": "#14161b",
+  "categories": [
+    "health",
+    "fitness",
+    "sports"
+  ],
   "icons": [
     {
       "src": "icons/icon-192.png",
@@ -24,6 +32,36 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "screenshots/phone-1.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Set your daily push-up and pull-up goal"
+    },
+    {
+      "src": "screenshots/phone-2.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Every card is one set: red for push-ups, black for pull-ups"
+    },
+    {
+      "src": "screenshots/phone-3.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Rest timer between cards"
+    },
+    {
+      "src": "screenshots/phone-4.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Track every day and your goal streak"
     }
   ]
 }
