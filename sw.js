@@ -1,5 +1,5 @@
 /* Push-Pull Deck offline support: serve from cache first, refresh in the background */
-const V = 'ppd-v5';
+const V = 'ppd-v6';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/favicon-32.png'];
 
 self.addEventListener('install', e => {

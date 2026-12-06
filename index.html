@@ -11,11 +11,10 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="description" content="A push-up and pull-up workout dealt like a deck of cards. Set a daily goal, count reps by touch, and track every day.">
+
+
+<meta name="description" content="Offline push-up and pull-up card workouts, accurate progress, edit manual entries, and local backup/restore.">
 <title>Push-Pull Deck</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday training tool for the gym floor: quick, physical, a little playful
    IDEA a deck of playing cards dealt on a dark card table; each card is one set
@@ -23,10 +22,10 @@
    COLOUR charcoal table #14161b in both themes, white card faces, card red #e3343a, red patterned backs
    TYPE Barlow Condensed 800 for card indices and numbers, Barlow for text
    LAYOUT phone: top bar, today's progress, the card, thumb-reach actions; laptop: card left, progress and done pile right */
-:root{color-scheme:dark;--bg:#14161b;--ink:#f3f1ec;--mute:#a0a4ae;--line:#30343d;--panel:#1d2027;--panel2:#252932;--red:#e3343a;--card:#fbfaf6;--cink:#17181c;--back:#c3161d;--d:"Barlow Condensed","Arial Narrow",system-ui,sans-serif}
+:root{color-scheme:dark;--bg:#14161b;--ink:#f3f1ec;--mute:#a0a4ae;--line:#30343d;--panel:#1d2027;--panel2:#252932;--red:#e3343a;--card:#fbfaf6;--cink:#17181c;--back:#c3161d;--d:"Arial Narrow",Impact,system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 h1,h2,h3{font-family:var(--d);line-height:1.05;margin:0;letter-spacing:-.01em;text-wrap:balance}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid #8fb0ff;outline-offset:2px}
@@ -130,6 +129,13 @@ body[data-v=play] .foot,body[data-v=setup] .foot{display:none}
 .cchip span{color:var(--mute);font-size:14px}
 .form{background:var(--panel);border-radius:16px;padding:16px;display:grid;gap:14px}
 .form h3{font-size:24px;font-weight:700}
+.presets{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.presets span{font-size:13px;color:var(--mute);margin-right:4px}
+.preset{border:1px solid var(--line);background:var(--panel2);color:var(--ink);min-height:38px;padding:0 12px;border-radius:999px;font-size:14px;cursor:pointer}
+.preset[aria-pressed=true]{border-color:#f78c90;background:#513136}
+.insight{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--panel);color:var(--ink);font-size:15px}
+.insight b{color:#7fe0a0}
+.form-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .fld{display:grid;gap:6px;font-size:15px;color:var(--mute);font-weight:600}
 .fld input,.fld select{min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px;font-weight:700;padding:0 12px;width:100%}
@@ -167,7 +173,7 @@ label.btn{cursor:pointer}
   <div class="sL">
     <div>
       <h1>Today's goal</h1>
-      <p class="lead">A real deck of cards: Ace through King in all four suits, plus the Big and Little Joker. Red cards are push-ups and black cards are pull-ups, and every push-up card is followed by a pull-up card. Higher cards mean more reps, Ace lowest and the jokers highest, and the shuffled deck adds up to exactly what is left of today’s goal.</p>
+      <p class="lead">A real deck of cards: Ace through King in all four suits, plus the Big and Little Joker. Red cards are push-ups and black cards are pull-ups, with push-up and pull-up cards paired wherever possible. Higher cards mean more reps, and the shuffled deck adds up to exactly what is left of today’s goal.</p>
     </div>
     <div class="today" id="sToday"></div>
     <div class="fan" id="fan" aria-hidden="true"></div>
@@ -182,15 +188,16 @@ label.btn{cursor:pointer}
         <label class="fld" for="gP">Push-ups per day<input class="goalin" id="gP" type="number" inputmode="numeric" min="0" max="3000"></label>
         <label class="fld" for="gQ">Pull-ups per day<input class="goalin" id="gQ" type="number" inputmode="numeric" min="0" max="1000"></label>
       </div>
+      <div class="presets" role="group" aria-label="Quick daily goals"><span>Quick goals</span><button class="preset" data-preset="50,20" type="button">50 / 20</button><button class="preset" data-preset="100,40" type="button">100 / 40</button><button class="preset" data-preset="200,80" type="button">200 / 80</button><button class="preset" data-preset="300,100" type="button">300 / 100</button></div>
       <div class="grid2">
         <label class="fld" for="restP">Rest after push-ups<select id="restP"><option value="0">No rest</option><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60">1 minute</option><option value="90">1 min 30 s</option><option value="120">2 minutes</option><option value="180">3 minutes</option></select></label>
         <label class="fld" for="restQ">Rest after pull-ups<select id="restQ"><option value="0">No rest</option><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60">1 minute</option><option value="90">1 min 30 s</option><option value="120">2 minutes</option><option value="180">3 minutes</option></select></label>
       </div>
       <details class="more"><summary>More options</summary>
         <label class="tog" for="jkIn"><span>Include the two jokers<small>Big Joker is the biggest push-up set, Little Joker the biggest pull-up set</small></span><input id="jkIn" type="checkbox"></label>
-        <label class="tog" for="altIn"><span>Pull-up card after every push-up card<small>Each round is a push-up card, then a pull-up card. Turn off for a fully shuffled deck.</small></span><input id="altIn" type="checkbox"></label>
+        <label class="tog" for="altIn"><span>Pull-up card after every push-up card<small>Pair push-up and pull-up cards first. Extra cards of one type finish at the end. Turn off for a fully shuffled deck.</small></span><input id="altIn" type="checkbox"></label>
         <label class="tog" for="spIn"><span>Spread out pull-ups<small>For a fully shuffled deck: never more than two pull-up cards in a row</small></span><input id="spIn" type="checkbox"></label>
-        <label class="tog" for="sndIn"><span>Sounds<small>Beeps for reps and the rest countdown. Off when the iPhone is on silent.</small></span><input id="sndIn" type="checkbox"></label>
+        <label class="tog" for="sndIn"><span>Sounds<small>Beeps for reps and the rest countdown. Use the toggle to mute; iPhone silent mode behavior varies.</small></span><input id="sndIn" type="checkbox"></label>
         <label class="tog" for="hapIn"><span>Haptics<small>Taps on phones that allow it</small></span><input id="hapIn" type="checkbox"></label>
       </details>
     </div>
@@ -203,6 +210,7 @@ label.btn{cursor:pointer}
 #v-play{display:flex;flex-direction:column}
 #v-play[hidden]{display:none}
 #v-play .play{flex:1}
+#floor:focus{outline:none}
 .hud{grid-area:hud;display:grid;gap:9px}
 .hrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .clock{font:800 30px/1 var(--d);font-variant-numeric:tabular-nums;min-width:3.2em}
@@ -293,7 +301,7 @@ label.btn{cursor:pointer}
     <p class="note">Keys: space or Enter finishes the card, left arrow moves it to the bottom, Backspace undoes.</p>
   </aside>
 </div>
-<div class="floor" id="floor" hidden>
+<div class="floor" id="floor" role="dialog" aria-modal="true" aria-label="Floor workout mode" tabindex="-1" hidden>
   <div class="ftop"><span id="flOf"></span><button class="hold" id="flExit"><i></i><span>Hold to exit</span></button></div>
   <div class="fmid"><b id="flNum">0</b><span id="flSub"></span><div class="ftrack"><i id="flBar"></i></div></div>
   <p class="fhint" id="flHint"></p>
@@ -363,10 +371,11 @@ label.btn{cursor:pointer}
 </style>
 <main class="view" id="v-log" hidden><div class="lg">
   <div class="lgtop">
-    <div><h2 id="lgH">Nothing logged yet</h2><p class="note" id="sampleNote" style="margin-top:10px" hidden>Sample days are shown so you can see how the log works. They disappear when you log your first real workout.</p></div>
+    <div><h2 id="lgH">Nothing logged yet</h2></div>
     <div class="tcard"><h3>Today</h3><div class="today" id="lToday"></div></div>
   </div>
   <div class="figs" id="lFigs"></div>
+  <div class="insight" id="insight" aria-live="polite"></div>
   <div class="rseg" role="group" aria-label="Chart range"><button data-r="14" aria-pressed="true">14 days</button><button data-r="30" aria-pressed="false">30 days</button><button data-r="w" aria-pressed="false">12 weeks</button></div>
   <div class="charts">
     <div class="ch"><h3>Push-ups <span id="cpCap"></span></h3><div class="chart push" id="cP"></div></div>
@@ -378,7 +387,8 @@ label.btn{cursor:pointer}
       <label class="fld" for="aDate">Day<input id="aDate" type="date"></label>
       <label class="fld" for="aP">Push-ups<input id="aP" type="number" inputmode="numeric" min="0" max="3000" placeholder="0"></label>
       <label class="fld" for="aQ">Pull-ups<input id="aQ" type="number" inputmode="numeric" min="0" max="1000" placeholder="0"></label>
-      <button class="btn pri" type="submit">Add to log</button>
+      <button class="btn pri" id="addSubmitB" type="submit">Add to log</button>
+      <button class="btn" id="cancelEditB" type="button" hidden>Cancel edit</button>
     </form>
   </div>
   <div>
@@ -400,7 +410,7 @@ dialog .rowb{justify-content:flex-end}
 </style>
 <footer class="foot" id="status"></footer>
 </div>
-<div class="toast" id="toast" role="status" hidden><span id="toastTxt"></span><button class="lnk" id="toastAct" hidden>Undo</button></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toastTxt"></span><button class="lnk" id="toastAct" hidden>Undo</button></div>
 <dialog id="dlg"><p id="dlgMsg"></p><textarea id="dlgTxt" readonly hidden></textarea><div class="rowb"><button class="btn" id="dlgNo">Cancel</button><button class="btn pri" id="dlgOk">OK</button></div></dialog>
 
 <script>
@@ -417,7 +427,7 @@ const fmtDur=ms=>{const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m
 const plural=(n,w)=>n.toLocaleString()+' '+w+(n===1?'':'s');
 const fmtN=n=>n.toLocaleString();
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const DEF={v:1,settings:{push:300,pull:100,pmin:8,pmax:20,qmin:3,qmax:10,restP:0,restQ:45,alt:true,spread:true,sound:true,haptic:true,jokers:true},cur:null,history:[]};
+const DEF={v:2,updatedAt:0,settings:{push:300,pull:100,pmin:8,pmax:20,qmin:3,qmax:10,restP:0,restQ:45,alt:true,spread:true,sound:true,haptic:true,jokers:true},cur:null,history:[]};
 
 /* deck building */
 const RL=['','A','2','3','4','5','6','7','8','9','10','J','Q','K','JOKER','JOKER'];
@@ -453,8 +463,8 @@ function makeDeck(push,pull,st){
     shuffle(P); shuffle(Q);
     const m=Math.min(P.length,Q.length), units=[];
     for(let i=0;i<m;i++)units.push([P[i],Q[i]]);
-    P.slice(m).concat(Q.slice(m)).forEach(c=>units.splice(Math.floor(Math.random()*(units.length+1)),0,[c]));
-    return units.flat().map((c,i)=>Object.assign(c,{id:i}));
+    // Unpaired cards must follow the rounds; inserting them into rounds breaks the promise of pairing.
+    return units.flat().concat(shuffle(P.slice(m).concat(Q.slice(m)))).map((c,i)=>Object.assign(c,{id:i}));
   }
   let d;
   if(st.spread&&P.length&&Q.length<=2*(P.length+1)){
@@ -468,32 +478,39 @@ function makeDeck(push,pull,st){
 }
 
 /* state */
+const safeTime=(v,otherwise)=>Number.isFinite(+v)&&+v>=0&&+v<=Date.now()+864e5?+v:otherwise;
+const safeId=v=>typeof v==='string'&&/^[a-zA-Z0-9_-]{1,70}$/.test(v)?v:rid();
 function norm(d){
   const o=JSON.parse(JSON.stringify(DEF));
-  if(!d||typeof d!=='object')return o;
-  const s=d.settings||{};
-  o.settings={push:clampN(s.push,0,3000,300),pull:clampN(s.pull,0,1000,100),pmin:clampN(s.pmin,1,200,8),pmax:clampN(s.pmax,1,200,20),qmin:clampN(s.qmin,1,100,3),qmax:clampN(s.qmax,1,100,10),restP:s.alt===undefined?0:clampN(s.restP,0,600,0),alt:s.alt!==false,restQ:clampN(s.restQ,0,600,45),spread:s.spread!==false,sound:s.sound!==false,haptic:s.haptic!==false,floor:!!s.floor,jokers:s.jokers!==false};
+  if(!d||typeof d!=='object'||Array.isArray(d))return o;
+  o.updatedAt=safeTime(d.updatedAt,0);
+  const s=d.settings&&typeof d.settings==='object'?d.settings:{};
+  o.settings={push:clampN(s.push,0,3000,300),pull:clampN(s.pull,0,1000,100),pmin:clampN(s.pmin,1,200,8),pmax:clampN(s.pmax,1,200,20),qmin:clampN(s.qmin,1,100,3),qmax:clampN(s.qmax,1,100,10),restP:clampN(s.restP,0,600,0),restQ:clampN(s.restQ,0,600,45),alt:s.alt!==false,spread:s.spread!==false,sound:s.sound!==false,haptic:s.haptic!==false,floor:!!s.floor,jokers:s.jokers!==false};
   if(o.settings.pmax<o.settings.pmin)o.settings.pmax=o.settings.pmin;
   if(o.settings.qmax<o.settings.qmin)o.settings.qmax=o.settings.qmin;
   const c=d.cur;
   if(c&&Array.isArray(c.deck)){
-    const deck=c.deck.filter(x=>x&&(x.t==='p'||x.t==='q')).map((x,i)=>({t:x.t,n:clampN(x.n,1,500,1),r:clampN(x.r,0,15,0),s:['h','d','s','c','j'].includes(x.s)?x.s:(x.t==='p'?'h':'s'),id:Number.isFinite(+x.id)?+x.id:i}));
-    if(deck.length)o.cur={deck,pos:clampN(c.pos,0,deck.length,0),count:clampN(c.count,0,500,0),start:+c.start||Date.now(),pausedMs:Math.max(0,+c.pausedMs||0),pausedAt:+c.pausedAt||0,restEnd:+c.restEnd||0,restTotal:+c.restTotal||0,restAfter:c.restAfter==='q'?'q':'p',gp:clampN(c.gp,0,3000,o.settings.push),gq:clampN(c.gq,0,1000,o.settings.pull),floor:!!c.floor};
+    const deck=c.deck.slice(0,250).filter(x=>x&&(x.t==='p'||x.t==='q')&&Number.isFinite(+x.n)&&+x.n>0).map((x,i)=>({t:x.t,n:clampN(x.n,1,500,1),r:clampN(x.r,0,15,0),s:['h','d','s','c','j'].includes(x.s)?x.s:(x.t==='p'?'h':'s'),id:Number.isFinite(+x.id)?+x.id:i}));
+    if(deck.length){
+      const pos=clampN(c.pos,0,deck.length-1,0);
+      o.cur={deck,pos,count:clampN(c.count,0,deck[pos].n,0),start:safeTime(c.start,Date.now()),pausedMs:clampN(c.pausedMs,0,1e11,0),pausedAt:safeTime(c.pausedAt,0),restEnd:safeTime(c.restEnd,0),restTotal:clampN(c.restTotal,0,600,0),restAfter:c.restAfter==='q'?'q':'p',gp:clampN(c.gp,0,3000,o.settings.push),gq:clampN(c.gq,0,1000,o.settings.pull),floor:!!c.floor};
+    }
   }
-  if(Array.isArray(d.history))o.history=d.history.filter(h=>h&&typeof h==='object').map(h=>({id:String(h.id||rid()),ts:+h.ts||Date.now(),dur:Math.max(0,+h.dur||0),push:clampN(h.push,0,100000,0),pull:clampN(h.pull,0,100000,0),cards:clampN(h.cards,0,5000,0),of:clampN(h.of,0,5000,0),full:!!h.full,manual:!!h.manual,gp:clampN(h.gp,0,3000,0),gq:clampN(h.gq,0,1000,0),sample:!!h.sample})).filter(h=>h.push||h.pull);
+  const ids=new Set();
+  if(Array.isArray(d.history))o.history=d.history.slice(-10000).filter(h=>h&&typeof h==='object'&&!h.sample&&Number.isFinite(+h.ts)&&+h.ts>=0&&+h.ts<=Date.now()+864e5).map(h=>{
+    let id=safeId(h.id);if(ids.has(id))id=rid();ids.add(id);
+    return {id,ts:+h.ts,dur:clampN(h.dur,0,1e11,0),push:clampN(h.push,0,100000,0),pull:clampN(h.pull,0,100000,0),cards:clampN(h.cards,0,5000,0),of:clampN(h.of,0,5000,0),full:!!h.full,manual:!!h.manual,gp:clampN(h.gp,0,3000,o.settings.push),gq:clampN(h.gq,0,1000,o.settings.pull),sample:false};
+  }).filter(h=>h.push||h.pull);
   return o;
-}
-function sample(){
-  const rows=[[1,300,100,2475,38,1],[2,300,100,2652,37,1],[3,160,60,1500,22,0],[4,300,100,2560,39,1],[6,300,100,2790,38,1],[7,220,70,1980,30,0],[8,300,100,2843,40,1],[10,150,50,1310,19,0],[11,300,100,2930,38,1],[13,240,80,2210,33,0]];
-  return rows.map(([ago,p,q,sec,cards,full],i)=>({id:'sample'+i,ts:dayAgo(ago)-5*36e5,dur:sec*1000,push:p,pull:q,cards,of:full?cards:38,full:!!full,manual:false,gp:300,gq:100,sample:true}));
 }
 let S, store='local', dbRef=null, dirty=false, writing=false, again=false, saveT=0, lastJSON='';
 {let raw=null,blocked=false;try{raw=localStorage.getItem(LS)}catch(e){blocked=true}
  let d=null;try{d=raw?JSON.parse(raw):null}catch(e){}
- S=norm(d); if(!d)S.history=sample(); if(blocked)store='none';}
+ S=norm(d); if(blocked)store='none';}
 
 function save(){
-  try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
+  S.updatedAt=Date.now();
+  try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){setStatus('none')}
   if(dbRef){dirty=true;clearTimeout(saveT);saveT=setTimeout(flush,700)}
 }
 async function flush(){
@@ -521,14 +538,29 @@ async function connect(){
     let first=true; const timer=setTimeout(()=>{if(first)setStatus('wait')},10000);
     ref.onSnapshot(snap=>{
       if(snap.metadata.hasPendingWrites)return;
-      if(!snap.metadata.fromCache&&first){first=false;clearTimeout(timer)}
+      const initial=first&&!snap.metadata.fromCache;
+      if(initial){first=false;clearTimeout(timer)}
       dbRef=ref;
       if(snap.exists){
-        const data=snap.data(), j=JSON.stringify(data);
-        if(j!==lastJSON&&!dirty&&!writing&&!busy){lastJSON=j;S=norm(data);try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}refreshPreview();view()}
+        const remote=norm(snap.data()), j=JSON.stringify(remote);
+        if(j!==lastJSON&&!dirty&&!writing&&!busy){
+          const localWork=S.cur||S.history.length;
+          const remoteWork=remote.cur||remote.history.length;
+          if(initial&&localWork&&remoteWork&&JSON.stringify(S)!==j){
+            // Merge distinct history IDs; do not throw away work from either device.
+            const ids=new Set(remote.history.map(h=>h.id));
+            const extra=S.history.filter(h=>!ids.has(h.id));
+            const newest=S.updatedAt>remote.updatedAt?S:remote;
+            S={...newest,history:remote.history.concat(extra)};
+            if(S.updatedAt===0&&extra.length)S.updatedAt=Date.now();
+            save();refreshPreview();view();
+          }else if(!localWork||!initial||!remoteWork){
+            if(!remoteWork&&localWork){save()}else{lastJSON=j;S=remote;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}refreshPreview();view()}
+          }
+        }
         setStatus('cloud');
       }else if(!snap.metadata.fromCache){
-        if(S.cur||S.history.some(h=>!h.sample)){dirty=true;flush()}else setStatus('cloud');
+        if(S.cur||S.history.length){dirty=true;flush()}else setStatus('cloud');
       }
     },()=>{clearTimeout(timer);first=false;dbRef=null;setStatus('local')});
   }catch(e){}
@@ -554,16 +586,20 @@ async function keepAwake(){try{if(navigator.wakeLock&&!wake){wake=await navigato
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(S.cur)keepAwake();view()}});
 
 /* daily totals */
-function curDone(c){const d=c.deck.slice(0,c.pos);return{p:sum(d.filter(x=>x.t==='p').map(x=>x.n)),q:sum(d.filter(x=>x.t==='q').map(x=>x.n))}}
+function curDone(c){
+  const d=c.deck.slice(0,c.pos), x={p:sum(d.filter(y=>y.t==='p').map(y=>y.n)),q:sum(d.filter(y=>y.t==='q').map(y=>y.n))};
+  if(!c.restEnd&&c.deck[c.pos]&&c.count>0)x[c.deck[c.pos].t]+=Math.min(c.count,c.deck[c.pos].n);
+  return x;
+}
 function days(){
   const m={};
-  const get=k=>m[k]||(m[k]={p:0,q:0,dur:0,decks:0,gp:0,gq:0,list:[]});
-  for(const h of S.history.slice().sort((a,b)=>a.ts-b.ts)){const d=get(dkey(h.ts));d.p+=h.push;d.q+=h.pull;d.dur+=h.dur;if(!h.manual)d.decks++;d.list.push(h);if(h.gp||h.gq){d.gp=h.gp;d.gq=h.gq}}
-  if(S.cur&&S.cur.pos>0){const d=get(dkey(S.cur.start)),x=curDone(S.cur);d.p+=x.p;d.q+=x.q;d.live=true}
+  const get=k=>m[k]||(m[k]={p:0,q:0,dur:0,decks:0,gp:null,gq:null,list:[]});
+  for(const h of S.history.slice().sort((a,b)=>a.ts-b.ts)){const d=get(dkey(h.ts));d.p+=h.push;d.q+=h.pull;d.dur+=h.dur;if(!h.manual)d.decks++;d.list.push(h);d.gp=h.gp;d.gq=h.gq}
+  if(S.cur){const x=curDone(S.cur);if(x.p||x.q){const d=get(dkey(Date.now()));d.p+=x.p;d.q+=x.q;d.live=true}}
   const t=get(dkey(Date.now())); t.gp=S.settings.push; t.gq=S.settings.pull;
   return m;
 }
-const goalOf=(d,k)=>k===dkey(Date.now())?[S.settings.push,S.settings.pull]:[d.gp||S.settings.push,d.gq||S.settings.pull];
+const goalOf=(d,k)=>k===dkey(Date.now())?[S.settings.push,S.settings.pull]:[d.gp??S.settings.push,d.gq??S.settings.pull];
 const metDay=(d,k)=>{if(!d)return false;const [gp,gq]=goalOf(d,k);return (d.p||d.q)&&d.p>=gp&&d.q>=gq};
 function todayHTML(short){
   const m=days(), t=m[dkey(Date.now())], gp=S.settings.push, gq=S.settings.pull;
@@ -616,8 +652,9 @@ function renderSetup(){
   const cols=[1,2,3,4,5,6,7,8,9,10,11,12,13].concat(d.some(c=>c.r>13)?[0]:[]);
   const row=(t,cls,s1,s2,fill)=>`<tr class="${cls}"><th><svg viewBox="0 0 100 100" style="fill:${fill}"><use href="#s-${s1}"/></svg><svg viewBox="0 0 100 100" style="fill:${fill}"><use href="#s-${s2}"/></svg></th>${cols.map(r=>`<td>${r?cell(t,r):cell(t,t==='p'?15:14)}</td>`).join('')}</tr>`;
   $('#vals').innerHTML=d.length?`<h3>Card values</h3><div style="overflow-x:auto"><table><thead><tr><th></th>${cols.map(r=>`<th>${r?RL[r]:'Jkr'}</th>`).join('')}</tr></thead><tbody>${row('p','pr','h','d','var(--red)')}${row('q','qr','s','c','var(--ink)')}</tbody></table></div><p class="note">Reps for each card. Ace is lowest and King highest; the jokers top each color. The values rescale whenever you change the goal.</p>`:'';
-  $('#deckNote').textContent=!d.length?'Set a daily goal above zero to deal a deck.':d.bonus?'Today’s goal is already met. This is a bonus deck at your full daily goal.':(d.rp<st.push||d.rq<st.pull)?'Scaled to what is left of today’s goal ('+d.length+' cards).':(d.length===54?'The full 54-card deck, jokers included,':d.length===52?'A full 52-card deck,':d.length+' cards,')+(st.alt!==false&&P.length&&Q.length?' dealt as '+Math.min(P.length,Q.length)+' rounds: a push-up card, then a pull-up card.':' shuffled.')+' Reshuffle for a new order.';
+  $('#deckNote').textContent=!d.length?'Set a daily goal above zero to deal a deck.':d.bonus?'Today’s goal is already met. This is a bonus deck at your full daily goal.':(d.rp<st.push||d.rq<st.pull)?'Scaled to what is left of today’s goal ('+d.length+' cards).':(d.length===54?'The full 54-card deck, jokers included,':d.length===52?'A full 52-card deck,':d.length+' cards,')+(st.alt!==false&&P.length&&Q.length?' dealt as '+Math.min(P.length,Q.length)+' paired rounds'+(P.length===Q.length?'':'; remaining cards come last')+'.':' shuffled.')+' Reshuffle for a new order.';
   $('#dealB').disabled=!d.length;
+  $$('.preset').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.preset===st.push+','+st.pull)));
   const pick=[...shuffle(P.slice()).slice(0,3),...shuffle(Q.slice()).slice(0,2)];
   $('#fan').innerHTML=fanHTML(shuffle(pick).length?pick:[]);
 }
@@ -637,7 +674,10 @@ function renderPlay(){
   $('#pausedEl').hidden=!paused; $('#pauseB').textContent=paused?'Resume':'Pause';
   hint();
   $('#laterB').hidden=resting; $('#plusB').hidden=!resting;
-  $('#laterB').disabled=left<1;
+  $('#laterB').disabled=left<1||paused;
+  $('#undoB').disabled=paused;
+  $('#doneB').disabled=paused;
+  $('#plusB').disabled=paused;
   $('#doneB').textContent=resting?'Flip now':'Done';
   const rest=c.deck.slice(c.pos);
   const rp=rest.filter(x=>x.t==='p'), rq=rest.filter(x=>x.t==='q');
@@ -674,7 +714,6 @@ function renderDone(){
 let range='14';
 function renderLog(){
   const m=days(), T=dkey(Date.now()), real=S.history.filter(h=>!h.sample);
-  $('#sampleNote').hidden=!S.history.some(h=>h.sample);
   $('#lToday').innerHTML=todayHTML();
   const span=(n,off,f)=>{let t=0;for(let i=off;i<off+n;i++){const d=m[dkey(dayAgo(i))];if(d)t+=f(d)}return t};
   const wP=span(7,0,d=>d.p), wQ=span(7,0,d=>d.q);
@@ -682,6 +721,10 @@ function renderLog(){
   let st=0,i=metDay(m[T],T)?0:1; for(;;i++){const k=dkey(dayAgo(i));if(metDay(m[k],k))st++;else break}
   const allP=sum(S.history.map(h=>h.push))+(S.cur?curDone(S.cur).p:0), allQ=sum(S.history.map(h=>h.pull))+(S.cur?curDone(S.cur).q:0);
   const vals=Object.values(m), bestP=Math.max(0,...vals.map(d=>d.p)), bestQ=Math.max(0,...vals.map(d=>d.q));
+  const active7=Array.from({length:7},(_,i)=>m[dkey(dayAgo(i))]).filter(d=>d&&(d.p||d.q)).length;
+  const prevP=span(7,7,d=>d.p),prevQ=span(7,7,d=>d.q);
+  const trend=(cur,prev)=>prev?`${cur>=prev?'+':''}${Math.round((cur-prev)/prev*100)}%`:(cur?'new activity':'no change');
+  $('#insight').innerHTML=active7?`<b>${active7} active day${active7===1?'':'s'}</b> in the last 7 days · Average on active days: ${fmtN(Math.round(wP/active7))} push-ups and ${fmtN(Math.round(wQ/active7))} pull-ups. <span class="muted">Versus the previous 7 days: push ${trend(wP,prevP)}, pull ${trend(wQ,prevQ)}.</span>`:'Your 7-day training summary will appear after your first workout.';
   $('#lgH').textContent=(allP||allQ)?`${plural(wP,'push-up')} and ${plural(wQ,'pull-up')} in the last 7 days. Goal met on ${met7} of 7 days.`:'Nothing logged yet';
   const figs=[[st,st===1?'day goal streak':'day goal streak'],[fmtN(bestP),'best day, push-ups'],[fmtN(bestQ),'best day, pull-ups'],[fmtN(allP),'push-ups all time'],[fmtN(allQ),'pull-ups all time'],[S.history.filter(h=>h.full).length,'full decks']];
   $('#lFigs').innerHTML=figs.map(f=>`<div class="fg"><b>${f[0]}</b><span>${f[1]}</span></div>`).join('');
@@ -697,12 +740,15 @@ function renderLog(){
     now=N-1;
   }
   chart($('#cP'),P,lab,gp,now,wk);chart($('#cQ'),Q,lab,gq,now,wk);
-  const hitP=P.filter(v=>gp&&v>=gp).length, hitQ=Q.filter(v=>gq&&v>=gq).length, unit=wk?'weeks':'days';
-  $('#cpCap').textContent=`goal hit ${hitP} of ${P.length} ${unit}`; $('#cqCap').textContent=`goal hit ${hitQ} of ${Q.length} ${unit}`;
+  let hitP=0,hitQ=0;
+  if(wk){hitP=P.filter(v=>gp&&v>=gp).length;hitQ=Q.filter(v=>gq&&v>=gq).length}
+  else for(let j=P.length-1;j>=0;j--){const k=dkey(dayAgo(P.length-1-j)),d=m[k];if(!d)continue;const [a,b]=goalOf(d,k);if(a>0&&P[j]>=a)hitP++;if(b>0&&Q[j]>=b)hitQ++}
+  $('#cpCap').textContent=wk?`at current weekly target: ${hitP} of 12`:`historical daily goals met: ${hitP} of ${P.length}`;
+  $('#cqCap').textContent=wk?`at current weekly target: ${hitQ} of 12`:`historical daily goals met: ${hitQ} of ${Q.length}`;
   const keys=Object.keys(m).filter(k=>m[k].p||m[k].q).sort().reverse().slice(0,90);
   $('#days').innerHTML=keys.length?keys.map(k=>{
     const d=m[k],[g1,g2]=goalOf(d,k),dt=new Date(k+'T12:00:00');
-    const list=d.list.slice().sort((a,b)=>b.ts-a.ts).map(h=>`<div><span>${h.manual?'Added by hand':h.full?'Full deck, '+h.cards+' cards':'Partial deck, '+h.cards+' of '+h.of+' cards'}${h.dur?' · '+fmtDur(h.dur):''}<br><span class="muted">${fmtN(h.push)} push-ups · ${fmtN(h.pull)} pull-ups</span></span><button class="lnk" data-del="${h.id}">Delete</button></div>`).join('')+(d.live?'<div><span>Deck in progress</span></div>':'');
+    const list=d.list.slice().sort((a,b)=>b.ts-a.ts).map(h=>`<div><span>${h.manual?'Added by hand':h.full?'Full deck, '+h.cards+' cards':'Partial deck, '+h.cards+' of '+h.of+' cards'}${h.dur?' · '+fmtDur(h.dur):''}<br><span class="muted">${fmtN(h.push)} push-ups · ${fmtN(h.pull)} pull-ups</span></span><span class="rowb">${h.manual?`<button class="lnk" data-edit="${h.id}" type="button">Edit</button>`:''}<button class="lnk" data-del="${h.id}" type="button">Delete</button></span></div>`).join('')+(d.live?'<div><span>Deck in progress</span></div>':'');
     return `<details class="day"><summary><span class="dt">${k===T?'Today':dt.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}</span><b>${fmtN(d.p)}<br><small>of ${fmtN(g1)}</small></b><b>${fmtN(d.q)}<br><small>of ${fmtN(g2)}</small></b><span class="ok ${metDay(d,k)?'met':'muted'}" aria-label="${metDay(d,k)?'Goal met':'Goal not met'}">${metDay(d,k)?'✓':'·'}</span></summary><div class="dl">${list}</div></details>`;
   }).join(''):'<p class="note">Days you train will show up here.</p>';
   if(!$('#aDate').value)$('#aDate').value=T;
@@ -785,7 +831,7 @@ function tapCard(){
   c.count++;
   const dot=$$('#face .dot')[c.count-1]; if(dot)dot.classList.add('on');
   const mb=$('#face .mbar i'); if(mb)mb.style.width=Math.min(100,c.count/card.n*100)+'%';
-  beep(c.count===card.n?1320:880,.06); haptic(12); hint(); renderFloor(); save();
+  beep(c.count===card.n?1320:880,.06); haptic(12); hint(); $('#pToday').innerHTML=todayHTML(true); renderFloor(); save();
   if(c.count>=card.n){
     const el=$('#cardEl'); el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit');
     const id=card.id,pos=c.pos;
@@ -797,7 +843,7 @@ function resume(){const c=S.cur;if(!c||!c.pausedAt)return;const d=Date.now()-c.p
 function finish(early){
   const c=S.cur; if(!c)return;
   const x=curDone(c);
-  const e={id:rid(),ts:c.start,dur:elapsed(c),push:x.p,pull:x.q,cards:c.pos,of:c.deck.length,full:!early&&c.pos>=c.deck.length,manual:false,gp:S.settings.push,gq:S.settings.pull,sample:false};
+  const e={id:rid(),ts:Date.now(),dur:elapsed(c),push:x.p,pull:x.q,cards:c.pos,of:c.deck.length,full:!early&&c.pos>=c.deck.length,manual:false,gp:c.gp,gq:c.gq,sample:false};
   S.history=S.history.filter(h=>!h.sample);
   if(e.push||e.pull)S.history.push(e);
   S.cur=null; finRes=e; save(); refreshPreview();
@@ -806,9 +852,9 @@ function finish(early){
 }
 async function endDeck(){
   const c=S.cur; if(!c)return;
-  if(!c.pos){if(await ask('Quit this deck? Nothing from it has been logged.','Quit deck')){S.cur=null;save();refreshPreview();view()}return}
+  if(!c.pos&&!c.count){if(await ask('Quit this deck? Nothing from it has been logged.','Quit deck')){S.cur=null;save();refreshPreview();view()}return}
   const x=curDone(c);
-  if(await ask(`End the deck now? ${plural(x.p,'push-up')} and ${plural(x.q,'pull-up')} from ${c.pos} cards will go in the log.`,'End and log'))finish(true);
+  if(await ask(`End the deck now? ${plural(x.p,'push-up')} and ${plural(x.q,'pull-up')} (including any counted reps in the current set) will go in the log.`,'End and log'))finish(true);
 }
 function deal(){
   if(!preview.length)return;
@@ -832,7 +878,7 @@ function renderFloor(){
   if(!card)return;
   if(m==='push'){
     $('#flNum').textContent=c.count; $('#flSub').textContent='of '+card.n+' '+exN('p',card.n);
-    $('#flHint').textContent=c.count>=card.n?'Set complete. Next card coming up.':'Phone flat on the floor under your chest. Touch the screen with your chest or nose at the bottom of each rep.';
+    $('#flHint').textContent=c.count>=card.n?'Set complete. Next card coming up.':'Place the phone on a stable, dry surface out of your body’s path. Tap once with a finger for each rep; avoid pressing with your face or body.';
     $('#flBar').style.width=Math.min(100,c.count/card.n*100)+'%';
   }else if(m==='pull'){
     $('#flNum').textContent=card.n; $('#flSub').textContent=exN('q',card.n);
@@ -846,7 +892,7 @@ function renderFloor(){
   }
 }
 {
-  const fl=$('#floor'), touching=new Set(); let lastRep=0, lastDown=0;
+  const fl=$('#floor'), touching=new Set(); let lastRep=-Infinity, lastDown=0;
   fl.addEventListener('pointerdown',e=>{
     if(e.target.closest('button'))return;
     e.preventDefault();
@@ -863,11 +909,11 @@ function renderFloor(){
   fl.addEventListener('contextmenu',e=>e.preventDefault());
   $('#flAct').onclick=()=>{const c=S.cur;if(!c)return;if(c.pausedAt)resume();else if(c.restEnd)skipRest();else doneCard('up')};
   const ex=$('#flExit'); let ht=0;
-  const exit=()=>{const c=S.cur;ex.classList.remove('on');if(!c)return;c.floor=false;S.settings.floor=false;save();renderPlay()};
+  const exit=()=>{const c=S.cur;ex.classList.remove('on');if(!c)return;c.floor=false;S.settings.floor=false;save();renderPlay();$('#floorB').focus()};
   ex.addEventListener('pointerdown',e=>{e.preventDefault();ex.classList.add('on');clearTimeout(ht);ht=setTimeout(exit,700)});
   ['pointerup','pointerleave','pointercancel'].forEach(t=>ex.addEventListener(t,()=>{clearTimeout(ht);ex.classList.remove('on')}));
   ex.addEventListener('click',e=>{if(e.detail===0)exit()});
-  $('#floorB').onclick=()=>{const c=S.cur;if(!c)return;audio();keepAwake();c.floor=true;S.settings.floor=true;save();renderPlay()};
+  $('#floorB').onclick=()=>{const c=S.cur;if(!c)return;audio();keepAwake();c.floor=true;S.settings.floor=true;save();renderPlay();fl.focus()};
 }
 
 /* toast and dialog */
@@ -911,7 +957,7 @@ el.addEventListener('pointerup',e=>{
 });
 el.addEventListener('pointercancel',()=>{drag=null;el.style.transition='transform .2s ease-out';el.style.transform=''});
 el.addEventListener('contextmenu',e=>e.preventDefault());
-el.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();doneCard()}});
+el.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();const c=S.cur;if(!c)return;if(c.pausedAt)resume();else if(c.restEnd)skipRest();else doneCard()}});
 document.addEventListener('keydown',e=>{
   if(document.body.dataset.v!=='play'||$('#dlg').open)return;
   const tag=e.target&&e.target.tagName; if(['INPUT','SELECT','TEXTAREA','BUTTON'].includes(tag)||e.target===el)return;
@@ -931,6 +977,7 @@ $('#dealB').onclick=deal;
 $('#againB').onclick=()=>{finRes=null;view()};
 $('#toLogB').onclick=()=>{finRes=null;location.hash='#log'};
 $('#reshuf').onclick=()=>{refreshPreview();const f=$('#fan');if(reduced){renderSetup();return}f.classList.add('shuf');haptic(10);setTimeout(()=>{renderSetup();f.classList.remove('shuf')},300)};
+$$('.preset').forEach(b=>b.onclick=()=>{const [p,q]=b.dataset.preset.split(',').map(Number);S.settings.push=p;S.settings.pull=q;save();refreshPreview();renderSetup();toast(`Goal set to ${p} push-ups and ${q} pull-ups.`)});
 const numIds={gP:['push',0,3000],gQ:['pull',0,1000]};
 Object.entries(numIds).forEach(([id,[k,lo,hi]])=>{$('#'+id).addEventListener('change',e=>{
   const st=S.settings; st[k]=clampN(e.target.value,lo,hi,st[k]);
@@ -946,27 +993,50 @@ $('#jkIn').onchange=e=>{S.settings.jokers=e.target.checked;save();refreshPreview
 $('#sndIn').onchange=e=>{S.settings.sound=e.target.checked;save();if(e.target.checked)beep()};
 $('#hapIn').onchange=e=>{S.settings.haptic=e.target.checked;save();haptic(30)};
 $$('.rseg button').forEach(b=>b.onclick=()=>{range=b.dataset.r;renderLog()});
+let editingId=null;
+function finishEditing(){editingId=null;$('#addSubmitB').textContent='Add to log';$('#cancelEditB').hidden=true;$('#aP').value='';$('#aQ').value='';$('#aDate').value=dkey(Date.now())}
+function parseLogDay(ds){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(ds))return null;
+  const [y,m,d]=ds.split('-').map(Number),v=new Date(y,m-1,d,12);
+  if(v.getFullYear()!==y||v.getMonth()+1!==m||v.getDate()!==d||ds>dkey(Date.now())||y<2000)return null;
+  return v.getTime();
+}
+$('#cancelEditB').onclick=()=>{finishEditing();toast('Edit cancelled.')};
 $('#addF').addEventListener('submit',e=>{
   e.preventDefault();
-  const p=clampN($('#aP').value,0,3000,0), q=clampN($('#aQ').value,0,1000,0), ds=$('#aDate').value;
+  const p=clampN($('#aP').value,0,3000,0),q=clampN($('#aQ').value,0,1000,0),ds=$('#aDate').value;
   if(!p&&!q){toast('Enter push-ups or pull-ups to add.');return}
-  const parts=/^(\d{4})-(\d{2})-(\d{2})$/.exec(ds||''); const T=dkey(Date.now());
-  let ts=Date.now(); if(parts&&ds!==T){ts=new Date(+parts[1],+parts[2]-1,+parts[3],12).getTime();if(ts>Date.now())ts=Date.now()}
+  const ts=parseLogDay(ds);
+  if(ts===null){toast('Choose a valid date on or before today.');return}
   S.history=S.history.filter(h=>!h.sample);
-  S.history.push({id:rid(),ts,dur:0,push:p,pull:q,cards:0,of:0,full:false,manual:true,gp:S.settings.push,gq:S.settings.pull,sample:false});
-  $('#aP').value='';$('#aQ').value=''; save(); refreshPreview(); renderLog();
+  if(editingId){
+    const h=S.history.find(h=>h.id===editingId&&h.manual);
+    if(!h){finishEditing();toast('Entry could not be found.');return}
+    h.ts=ds===dkey(h.ts)?h.ts:ts;h.push=p;h.pull=q;
+    finishEditing();save();refreshPreview();renderLog();toast('Manual entry updated.');return;
+  }
+  S.history.push({id:rid(),ts:ds===dkey(Date.now())?Date.now():ts,dur:0,push:p,pull:q,cards:0,of:0,full:false,manual:true,gp:S.settings.push,gq:S.settings.pull,sample:false});
+  finishEditing();save();refreshPreview();renderLog();
   toast(`Added ${p?plural(p,'push-up'):''}${p&&q?' and ':''}${q?plural(q,'pull-up'):''}.`);
 });
 $('#days').addEventListener('click',e=>{
-  const b=e.target.closest('[data-del]'); if(!b)return;
-  const i=S.history.findIndex(h=>h.id===b.dataset.del); if(i<0)return;
-  const [gone]=S.history.splice(i,1); save(); refreshPreview(); renderLog();
+  const edit=e.target.closest('[data-edit]');
+  if(edit){
+    const h=S.history.find(h=>h.id===edit.dataset.edit&&h.manual);if(!h)return;
+    editingId=h.id;$('#aDate').value=dkey(h.ts);$('#aP').value=h.push;$('#aQ').value=h.pull;
+    $('#addSubmitB').textContent='Save changes';$('#cancelEditB').hidden=false;
+    $('#addF').scrollIntoView({behavior:reduced?'instant':'smooth',block:'center'});$('#aP').focus();return;
+  }
+  const b=e.target.closest('[data-del]');if(!b)return;
+  const i=S.history.findIndex(h=>h.id===b.dataset.del);if(i<0)return;
+  if(editingId===S.history[i].id)finishEditing();
+  const [gone]=S.history.splice(i,1);save();refreshPreview();renderLog();
   toast('Entry deleted.',()=>{S.history.push(gone);save();refreshPreview();renderLog()});
 });
 const csv=()=>{const m=days();return 'date,push_ups,pull_ups,push_goal,pull_goal,goal_met,decks,minutes\n'+Object.keys(m).filter(k=>m[k].p||m[k].q).sort().map(k=>{const d=m[k],[a,b]=goalOf(d,k);return [k,d.p,d.q,a,b,metDay(d,k)?'yes':'no',d.decks,Math.round(d.dur/6e4)].join(',')}).join('\n')};
 $('#csvB').onclick=async()=>{const t=csv();try{await navigator.clipboard.writeText(t);toast('CSV copied. Paste it into a spreadsheet.')}catch(e){ask('Copy this text and paste it into a spreadsheet.','Done',t)}};
-if(!window.claude){$('#dlB').hidden=false;$('#dlB').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv()],{type:'text/csv'}));a.download='push-pull log '+dkey(Date.now())+'.csv';document.body.appendChild(a);a.click();a.remove()}catch(e){toast('Download blocked. Use Copy CSV instead.')}}}
-$('#wipeB').onclick=async()=>{if(!(await ask('Erase the whole log, any deck in progress and your settings? This cannot be undone.','Erase all')))return;S=norm(null);finRes=null;save();refreshPreview();view();toast('Everything erased.')};
+if(!window.claude){$('#dlB').hidden=false;$('#dlB').onclick=()=>{try{const a=document.createElement('a');const url=URL.createObjectURL(new Blob([csv()],{type:'text/csv'}));a.href=url;a.download='push-pull log '+dkey(Date.now())+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}catch(e){toast('Download blocked. Use Copy CSV instead.')}}}
+$('#wipeB').onclick=async()=>{if(!(await ask('Erase the whole log, any deck in progress and your settings? This cannot be undone.','Erase all')))return;S=norm(null);finRes=null;finishEditing();save();refreshPreview();view();toast('Everything erased.')};
 
 
 /* standalone extras: install hint, backup and restore, offline support */
@@ -977,7 +1047,7 @@ $('#wipeB').onclick=async()=>{if(!(await ask('Erase the whole log, any deck in p
   if(!window.claude&&ios&&!standalone&&!dismissed)$('#inst').hidden=false;
   $('#instX').onclick=()=>{$('#inst').hidden=true;try{localStorage.setItem(LS+'-inst','1')}catch(e){}};
   if(window.claude){['#bakB','#bakNote'].forEach(q=>$(q).hidden=true);$('label[for=resIn]').hidden=true}
-  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+  // Offline support and Home Screen updates (sw.js sits next to this page on the hosted site).
   if(!window.claude&&'serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
   $('#bakB').onclick=async()=>{
     const name='push-pull-backup-'+dkey(Date.now())+'.json', text=JSON.stringify(S);
@@ -985,13 +1055,16 @@ $('#wipeB').onclick=async()=>{if(!(await ask('Erase the whole log, any deck in p
       const f=new File([text],name,{type:'application/json'});
       if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Push-Pull Deck backup'});return}
     }catch(e){if(e&&e.name==='AbortError')return}
-    try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Backup saved.')}
+    try{const a=document.createElement('a');const url=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);toast('Backup saved.')}
     catch(e){ask('Copy this text and save it somewhere safe.','Done',text)}
   };
   $('#resIn').onchange=async e=>{
     const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f)return;
-    let d=null; try{d=JSON.parse(await f.text())}catch(_){}
-    if(!d||!Array.isArray(d.history)){toast('That file is not a Push-Pull Deck backup.');return}
+    if(f.size>5*1024*1024){toast('Backup is too large (5 MB maximum).');return}
+    let d=null;try{d=JSON.parse(await f.text())}catch(_){}
+    if(!d||typeof d!=='object'||!Array.isArray(d.history)||!d.settings||![1,2].includes(d.v)){
+      toast('Invalid or unsupported backup file.');return;
+    }
     const n=norm(d);
     if(!(await ask(`Replace everything on this phone with the backup? It has ${n.history.length} log entries.`,'Restore')))return;
     S=n; finRes=null; save(); refreshPreview(); view(); toast('Backup restored.');
